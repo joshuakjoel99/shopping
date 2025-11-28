@@ -1,4 +1,4 @@
-// Default admin
+// Default admin & sample data (only runs once)
 if (!localStorage.getItem("users")) {
   const defaultUsers = [
     { id: 1, name: "Admin", email: "admin@gmail.com", password: "admin123" }
@@ -6,7 +6,6 @@ if (!localStorage.getItem("users")) {
   localStorage.setItem("users", JSON.stringify(defaultUsers));
 }
 
-// Initialize default products
 if (!localStorage.getItem("products")) {
   const sampleProducts = [
     { id: 1, name: "iPhone 15", price: 999, description: "Latest Apple smartphone", image: "iphone.jpg" },
@@ -16,6 +15,7 @@ if (!localStorage.getItem("products")) {
   localStorage.setItem("products", JSON.stringify(sampleProducts));
 }
 
+// ==================== USER FUNCTIONS ====================
 function registerUser(e) {
   e.preventDefault();
   const name = document.getElementById("name").value.trim();
@@ -31,14 +31,10 @@ function registerUser(e) {
     return showSnackbar("Email already registered", "error");
   }
 
-  const newUser = {
-    id: Date.now(),
-    name,
-    email,
-    password
-  };
+  const newUser = { id: Date.now(), name, email, password };
   users.push(newUser);
   localStorage.setItem("users", JSON.stringify(users));
+
   showSnackbar("Registration successful! Redirecting...", "success");
   setTimeout(() => location.href = "index.html", 1500);
 }
@@ -61,7 +57,7 @@ function loginUser(e) {
 }
 
 function getCurrentUser() {
-  return JSON.parse(localStorage.getItem("loggedInUser"));
+  return JSON.parse(localStorage.getItem("loggedInUser") || "null");
 }
 
 function logout() {
@@ -74,8 +70,14 @@ function isAdmin() {
   return user && user.email === "admin@gmail.com";
 }
 
-// Check login on protected pages
-if (location.pathname.includes("home") || location.pathname.includes("shop") || location.pathname.includes("cart")) {
+// ==================== PROTECTED PAGES (FIXED - NO FLICKER) ====================
+// Only check login on pages that are NOT login or register
+const path = location.pathname.toLowerCase();
+const isLoginPage = path.includes("index.html") || path.endsWith("/") || path === "" || path.includes("login");
+const isRegisterPage = path.includes("register.html");
+
+if (!isLoginPage && !isRegisterPage) {
+  // These are protected pages: home, shop, cart, add-product, edit-product
   if (!getCurrentUser()) {
     location.href = "index.html";
   }
